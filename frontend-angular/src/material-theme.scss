@@ -1,0 +1,29 @@
+// Tema Angular Material (M3) en modo oscuro, inspirado en el mockup de
+// "Captura de Solicitud": fondo azul-negro muy oscuro, acentos en verde
+// (crear), azul (actualizar) y rojo (borrar).
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: dark,
+        primary: mat.$cyan-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: dark;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}

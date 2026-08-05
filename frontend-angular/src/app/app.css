@@ -1,0 +1,39 @@
+.barra-superior {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.icono-encabezado {
+  margin-right: 4px;
+}
+
+.titulo-toolbar {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.espaciador {
+  flex: 1 1 auto;
+}
+
+.selector-backend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.etiqueta-backend {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.select-backend {
+  min-width: 110px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 2px 10px;
+}

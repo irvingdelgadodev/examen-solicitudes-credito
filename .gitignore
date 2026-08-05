@@ -1,0 +1,24 @@
+# .NET (backend-dotnet)
+backend-dotnet/**/bin/
+backend-dotnet/**/obj/
+backend-dotnet/**/*.user
+
+# Java (backend-java)
+backend-java/target/
+backend-java/**/*.class
+
+# Angular (frontend-angular)
+frontend-angular/node_modules/
+frontend-angular/dist/
+frontend-angular/.angular/
+frontend-angular/coverage/
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

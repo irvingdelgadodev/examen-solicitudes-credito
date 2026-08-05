@@ -1,0 +1,21 @@
+<mat-toolbar class="barra-superior">
+  <mat-icon class="icono-encabezado">account_balance</mat-icon>
+  <span class="titulo-toolbar">Gestionar Solicitudes de Credito</span>
+
+  <span class="espaciador"></span>
+
+  <div class="selector-backend">
+    <span class="etiqueta-backend">Backend:</span>
+    <mat-select
+      class="select-backend"
+      [ngModel]="backendSeleccionado.backendSeleccionado()"
+      (ngModelChange)="cambiarBackend($event)"
+    >
+      <mat-option *ngFor="let backend of backendSeleccionado.backendsDisponibles" [value]="backend.id">
+        {{ backend.etiqueta }}
+      </mat-option>
+    </mat-select>
+  </div>
+</mat-toolbar>
+
+<app-solicitud-formulario></app-solicitud-formulario>

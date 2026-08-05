@@ -1,0 +1,218 @@
+<div class="contenedor-pantalla">
+
+  <mat-card class="tarjeta-busqueda">
+    <mat-card-content class="fila-busqueda">
+      <mat-form-field appearance="outline" class="campo-busqueda">
+        <mat-label>ID de solicitud</mat-label>
+        <input
+          matInput
+          [ngModel]="idBusqueda()"
+          (ngModelChange)="idBusqueda.set($event)"
+          placeholder="Ej. 3f2c1a90-..."
+          (keyup.enter)="cargar()"
+        />
+      </mat-form-field>
+      <button mat-raised-button color="primary" (click)="cargar()" [disabled]="cargando()">
+        <mat-icon>search</mat-icon>
+        Cargar
+      </button>
+      <button mat-stroked-button (click)="nuevaSolicitud()" [disabled]="cargando()">
+        <mat-icon>add</mat-icon>
+        Nueva solicitud
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="tarjeta-formulario">
+    <mat-card-header>
+      <mat-card-title>Captura de Solicitud</mat-card-title>
+      <span class="chip-modo" *ngIf="modoEdicion()">Editando: {{ idSolicitudActual() }}</span>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="cargando-overlay" *ngIf="cargando()">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+      <div class="fila-campos">
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Tipo de solicitud</mat-label>
+          <mat-select [ngModel]="tipoSolicitud()" (ngModelChange)="cambiarTipoSolicitud($event)">
+            <mat-option value="INDIVIDUAL">INDIVIDUAL</mat-option>
+            <mat-option value="GRUPAL">GRUPAL</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Destino</mat-label>
+          <input matInput [ngModel]="destino()" (ngModelChange)="destino.set($event)" placeholder="Ej. LIBRE" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Moneda</mat-label>
+          <input matInput [ngModel]="moneda()" (ngModelChange)="moneda.set($event)" placeholder="Ej. MXN" />
+        </mat-form-field>
+      </div>
+
+      <p class="texto-ayuda">INDIVIDUAL (1) &middot; GRUPAL (1-3)</p>
+
+      <div class="fila-campos">
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Monto</mat-label>
+          <input
+            matInput
+            type="number"
+            [ngModel]="monto()"
+            (ngModelChange)="monto.set($event)"
+            placeholder="Ej. 100000"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Plazo (meses)</mat-label>
+          <input
+            matInput
+            type="number"
+            [ngModel]="plazoMeses()"
+            (ngModelChange)="plazoMeses.set($event)"
+            placeholder="Ej. 12"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Tasa anual (%)</mat-label>
+          <input
+            matInput
+            type="number"
+            [ngModel]="tasaAnual()"
+            (ngModelChange)="tasaAnual.set($event)"
+            placeholder="Ej. 15"
+          />
+        </mat-form-field>
+      </div>
+
+      <div class="fila-campos" *ngIf="modoEdicion()">
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Estado</mat-label>
+          <mat-select [ngModel]="estado()" (ngModelChange)="estado.set($event)">
+            <mat-option *ngFor="let opcion of estadosDisponibles" [value]="opcion">{{ opcion }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <p class="texto-auditoria" *ngIf="creadoEn()">Creado: {{ creadoEn() | date:'dd/MM/yyyy HH:mm' }}</p>
+        <p class="texto-auditoria" *ngIf="actualizadoEn() && actualizadoEn() !== creadoEn()">Actualizado: {{ actualizadoEn() | date:'dd/MM/yyyy HH:mm' }}</p>
+      </div>
+
+      <mat-divider class="separador"></mat-divider>
+
+      <div class="encabezado-solicitantes">
+        <h3>Solicitantes</h3>
+        <div class="acciones-solicitantes">
+          <button mat-stroked-button color="primary" (click)="agregarSolicitante()" [disabled]="!puedeAgregarSolicitante()">
+            <mat-icon>person_add</mat-icon>
+            Agregar solicitante
+          </button>
+          <span class="contador-solicitantes">{{ solicitantes().length }}/{{ limiteSolicitantes() }}</span>
+        </div>
+      </div>
+
+      <mat-card
+        class="tarjeta-solicitante"
+        *ngFor="let s of solicitantes(); let i = index; trackBy: trackByIndice"
+      >
+        <div class="encabezado-tarjeta-solicitante">
+          <strong>Solicitante {{ i + 1 }}</strong>
+          <div class="botones-tarjeta-solicitante">
+            <button mat-raised-button color="primary" (click)="guardarSolicitante(i)" [disabled]="cargando()">
+              Actualizar
+            </button>
+            <button mat-raised-button color="warn" (click)="borrarSolicitante(i)" [disabled]="cargando()">
+              Borrar
+            </button>
+          </div>
+        </div>
+
+        <div class="fila-campos">
+          <mat-form-field appearance="outline" class="campo">
+            <mat-label>Nombre completo</mat-label>
+            <input
+              matInput
+              [ngModel]="s.nombreCompleto"
+              (ngModelChange)="actualizarCampoSolicitante(i, 'nombreCompleto', $event)"
+              placeholder="Nombre Apellido"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo">
+            <mat-label>RFC</mat-label>
+            <input
+              matInput
+              [ngModel]="s.rfc"
+              (ngModelChange)="actualizarCampoSolicitante(i, 'rfc', $event)"
+              placeholder="RFC"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo">
+            <mat-label>CURP</mat-label>
+            <input
+              matInput
+              [ngModel]="s.curp"
+              (ngModelChange)="actualizarCampoSolicitante(i, 'curp', $event)"
+              placeholder="CURP"
+            />
+          </mat-form-field>
+        </div>
+
+        <div class="fila-campos">
+          <mat-form-field appearance="outline" class="campo">
+            <mat-label>Ingreso mensual</mat-label>
+            <input
+              matInput
+              type="number"
+              [ngModel]="s.ingresoMensual"
+              (ngModelChange)="actualizarCampoSolicitante(i, 'ingresoMensual', $event)"
+              placeholder="0"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo">
+            <mat-label>Domicilio</mat-label>
+            <input
+              matInput
+              [ngModel]="s.domicilio"
+              (ngModelChange)="actualizarCampoSolicitante(i, 'domicilio', $event)"
+              placeholder="Ciudad, Estado"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="campo campo-id-solicitante">
+            <mat-label>ID solicitante</mat-label>
+            <input
+              matInput
+              [ngModel]="s.idSolicitante"
+              [disabled]="true"
+              placeholder="(se asigna al guardar)"
+            />
+          </mat-form-field>
+        </div>
+      </mat-card>
+
+      <p class="texto-ayuda">
+        En INDIVIDUAL debe haber exactamente 1 solicitante; en GRUPAL, maximo 3.
+      </p>
+    </mat-card-content>
+
+    <mat-card-actions class="acciones-finales">
+      <button mat-raised-button class="boton-crear" (click)="crearSolicitud()" *ngIf="!modoEdicion()" [disabled]="cargando()">
+        Crear solicitud
+      </button>
+      <button mat-raised-button color="primary" (click)="actualizarSolicitud()" *ngIf="modoEdicion()" [disabled]="cargando()">
+        Actualizar solicitud
+      </button>
+      <button mat-raised-button color="warn" (click)="borrarSolicitud()" *ngIf="modoEdicion()" [disabled]="cargando()">
+        Borrar solicitud
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>
